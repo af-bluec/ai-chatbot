@@ -62,6 +62,23 @@ export async function createUser(email: string, password: string) {
   }
 }
 
+export async function getOrCreateUser(email: string) {
+  try {
+    const users = await db.select().from(user).where(eq(user.email, email));
+
+    if (users.length > 0) {
+      return users;
+    }
+
+    return await db.insert(user).values({ email, password: null }).returning();
+  } catch (_error) {
+    throw new ChatSDKError(
+      "bad_request:database",
+      "Failed to get or create user"
+    );
+  }
+}
+
 export async function createGuestUser() {
   const email = `guest-${Date.now()}`;
   const password = generateHashedPassword(generateUUID());
