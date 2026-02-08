@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { useActionState, useEffect, useState } from "react";
 
 import { AuthForm } from "@/components/auth-form";
+import { SocialAuthButtons } from "@/components/social-auth-buttons";
 import { SubmitButton } from "@/components/submit-button";
 import { toast } from "@/components/toast";
 import { type LoginActionState, login } from "../actions";
@@ -71,6 +72,7 @@ export default function Page() {
             {" for free."}
           </p>
         </AuthForm>
+        <SocialAuthButtons />
       </div>
     </div>
   );

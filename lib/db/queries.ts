@@ -62,6 +62,39 @@ export async function createUser(email: string, password: string) {
   }
 }
 
+export async function getUserById(id: string): Promise<User[]> {
+  try {
+    return await db.select().from(user).where(eq(user.id, id));
+  } catch (_error) {
+    throw new ChatSDKError("bad_request:database", "Failed to get user by id");
+  }
+}
+
+export async function getOrCreateOAuthUser(email: string): Promise<User> {
+  try {
+    const existingUsers = await db
+      .select()
+      .from(user)
+      .where(eq(user.email, email));
+
+    if (existingUsers.length > 0) {
+      return existingUsers[0];
+    }
+
+    const [newUser] = await db
+      .insert(user)
+      .values({ email, password: null })
+      .returning();
+
+    return newUser;
+  } catch (_error) {
+    throw new ChatSDKError(
+      "bad_request:database",
+      "Failed to get or create OAuth user"
+    );
+  }
+}
+
 export async function createGuestUser() {
   const email = `guest-${Date.now()}`;
   const password = generateHashedPassword(generateUUID());
